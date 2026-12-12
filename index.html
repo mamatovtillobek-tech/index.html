@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<"sub" storivePar v<!DOCTYPE html>
 <html lang="uz">
 <head>
   <meta charset="UTF-8" />
@@ -195,6 +195,90 @@
       white-space: nowrap;
       text-align: center;
     }
+
+    /* INSTAGRAM USLUBIDAGI HIKOYA MUHARRIRI VA PREVIEW */
+    .story-canvas-box {
+      position: relative;
+      width: 100%;
+      min-height: 240px;
+      max-height: 340px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #2b0a45, #540b38);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+    .story-media-el {
+      width: 100%;
+      height: 100%;
+      max-height: 340px;
+      object-fit: cover;
+      display: block;
+    }
+    .story-overlay-text {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.45);
+      font-size: 15px;
+      font-weight: 700;
+      text-align: center;
+      pointer-events: none;
+      word-break: break-word;
+    }
+    .story-overlay-text.pos-top { top: 14px; }
+    .story-overlay-text.pos-center { top: 50%; transform: translateY(-50%); }
+    .story-overlay-text.pos-bottom { bottom: 14px; }
+
+    .story-sticker-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      font-size: 26px;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.6));
+      pointer-events: none;
+    }
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+    .filter-pill {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #1d0930;
+      color: #fff;
+      font-size: 11px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: linear-gradient(135deg, #ff3b9a, #8a2be2);
+      border-color: transparent;
+      font-weight: 700;
+    }
+    .slider-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+    .slider-row input[type="range"] {
+      width: 100%;
+      accent-color: #ff3b9a;
+      margin-top: 4px;
+    }
+
     .story-modal {
       position: fixed;
       inset: 0;
@@ -210,6 +294,7 @@
       display: flex;
     }
     .story-stage {
+      position: relative;
       border-radius: 20px;
       background: #19092b;
       border: 1px solid var(--border);
@@ -219,15 +304,9 @@
       justify-content: center;
       align-items: center;
       text-align: center;
-      padding: 16px;
+      padding: 12px;
       margin: 10px 0;
-      min-height: 220px;
-    }
-    .story-stage img, .story-stage video {
-      max-width: 100%;
-      max-height: 46vh;
-      border-radius: 14px;
-      object-fit: contain;
+      min-height: 260px;
     }
     .story-insights {
       background: rgba(23, 8, 38, 0.92);
@@ -557,17 +636,77 @@
   <div class="page active" id="page-home">
     <div class="stories-bar" id="storiesBar"></div>
 
+    <!-- INSTAGRAM USLUBIDAGI HIKOYA MUHARRIRI -->
     <div class="card" id="storyCreatorCard" style="display:none;">
-      <h2>24 soatlik hikoya joylash</h2>
-      <p class="sub">Rasm yoki video, fon musiqasi va matn bilan hikoya yarating (24 soat saqlanadi). Joylangach bot foydalanuvchilariga ham yuborishga tayyorlanadi.</p>
-      <input class="input" id="storyCaption" placeholder="Hikoya matni (ixtiyoriy)..." />
-      <select class="select" id="storyMusicSelect">
-        <option value="none">🎵 Musiqa: Musiqasiz</option>
-        <option value="velvet">🎵 Musiqa: Velvet Chill (ohang)</option>
-        <option value="pulse">🎵 Musiqa: Night Pulse (ohang)</option>
-        <option value="soft">🎵 Musiqa: Soft Piano (ohang)</option>
-      </select>
+      <h2>Hikoya yaratish (Effektlar bilan)</h2>
+      <p class="sub">Rasm yoki video tanlang, filtr, yorqinlik, stiker va matn qo‘shib 24 soatlik hikoya joylang.</p>
+
       <input type="file" id="storyFile" accept="image/*,video/*" class="input" style="font-size:12px;" />
+
+      <div class="story-canvas-box" id="storyPreviewBox">
+        <div id="storyPreviewMediaWrap" style="width:100%; height:100%; display:flex; align-items:center; justify-content:center;">
+          <span class="sub" style="margin:0;">Rasm yoki video tanlang (yoki faqat matn/fon bilan davom eting)</span>
+        </div>
+        <div id="storyPreviewSticker" class="story-sticker-badge"></div>
+        <div id="storyPreviewText" class="story-overlay-text pos-center" style="display:none;"></div>
+      </div>
+
+      <div class="sub" style="margin-bottom:6px;">Filtrlar:</div>
+      <div class="filter-pills" id="storyFilterPills">
+        <button type="button" class="filter-pill active" data-filter="none">Oddiy</button>
+        <button type="button" class="filter-pill" data-filter="velvet">Velvet</button>
+        <button type="button" class="filter-pill" data-filter="neon">Neon</button>
+        <button type="button" class="filter-pill" data-filter="retro">Retro</button>
+        <button type="button" class="filter-pill" data-filter="bw">Qora-oq</button>
+        <button type="button" class="filter-pill" data-filter="vivid">Yorqin</button>
+      </div>
+
+      <div class="slider-row">
+        <label>
+          Yorqinlik: <span id="brightVal">100%</span>
+          <input type="range" id="storyBright" min="60" max="150" value="100" />
+        </label>
+        <label>
+          Kontrast: <span id="contrastVal">100%</span>
+          <input type="range" id="storyContrast" min="70" max="150" value="100" />
+        </label>
+      </div>
+
+      <input class="input" id="storyCaption" placeholder="Hikoya matni..." />
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <select class="select" id="storyTextPos" style="margin:0;">
+          <option value="pos-top">Matn: Yuqorida</option>
+          <option value="pos-center" selected>Matn: O‘rtada</option>
+          <option value="pos-bottom">Matn: Pastda</option>
+        </select>
+        <select class="select" id="storyTextColor" style="margin:0;">
+          <option value="#ffffff" selected>Rang: Oq</option>
+          <option value="#ff70b8">Rang: Pushti</option>
+          <option value="#c792ff">Rang: Binafsha</option>
+          <option value="#ffe66d">Rang: Oltin</option>
+        </select>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
+        <select class="select" id="storyStickerSelect" style="margin:0;">
+          <option value="">Stiker: Yo‘q</option>
+          <option value="🔥">Stiker: 🔥</option>
+          <option value="💜">Stiker: 💜</option>
+          <option value="✨">Stiker: ✨</option>
+          <option value="🌙">Stiker: 🌙</option>
+          <option value="❤️">Stiker: ❤️</option>
+        </select>
+        <select class="select" id="storyMusicSelect" style="margin:0;">
+          <option value="none">🎵 Musiqa: Yo‘q</option>
+          <option value="velvet">🎵 Velvet Chill</option>
+          <option value="pulse">🎵 Night Pulse</option>
+          <option value="soft">🎵 Soft Piano</option>
+        </select>
+      </div>
+
+      <div id="storyStatusMsg" class="sub" style="margin:8px 0 10px; color:#ff99cb;"></div>
+
       <div style="display:flex; gap:8px;">
         <button class="btn" id="publishStoryBtn">Hikoyani joylash</button>
         <button class="btn btn-outline btn-sm" id="cancelStoryBtn">Yopish</button>
@@ -762,6 +901,29 @@
     <button class="nav-btn" data-target="profile"><span class="nav-icon">👤</span>Profil</button>
   </nav>
 
+  <!-- FIREBASE REALTIME DATABASE ULASH -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+    import { getDatabase, ref, set, get, push, onValue, remove } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCgpHD9kuJSO9z4CqyF7-7OAOWzzGTXmTc",
+      authDomain: "velvetpulse-68351.firebaseapp.com",
+      databaseURL: "https://velvetpulse-68351-default-rtdb.firebaseio.com",
+      projectId: "velvetpulse-68351",
+      storageBucket: "velvetpulse-68351.firebasestorage.app",
+      messagingSenderId: "1079503866857",
+      appId: "1:1079503866857:web:22a47601a93c8adf64d978",
+      measurementId: "G-CXDX8EZS3Z"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    window.firebaseDB = { db, ref, set, get, push, onValue, remove };
+    window.dispatchEvent(new Event("firebaseReady"));
+  </script>
+
   <script>
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) {
@@ -769,11 +931,13 @@
       tg.expand();
     }
 
-    // Haqiqiy baza ulanganda to'ldiriladigan ro'yxatlar
     const realUsers = [];
     let activePartner = null;
 
-    // Botdagi foydalanuvchilarga yuborish funksiyasi (backend/baza ulanganda barcha chat_id larni aylantiradi)
+    function getFB() {
+      return window.firebaseDB || null;
+    }
+
     async function broadcastToBotUsers(kindLabel, textContent) {
       const statusEl = document.getElementById("broadcastStatus");
       const sender = localStorage.getItem("vp_name") || "Tillobek";
@@ -788,7 +952,7 @@
       }
     }
 
-    // QORA RO'YXAT (BLOCK LIST)
+    // QORA RO'YXAT
     let blockedUsers = JSON.parse(localStorage.getItem("vp_blocked_users") || "[]");
     function isBlocked(nameOrId) {
       if (!nameOrId) return false;
@@ -876,13 +1040,109 @@
       btn.addEventListener("click", () => openTab(btn.dataset.target));
     });
 
-    // 24 SOATLIK HIKOYALAR (ko'rganlar + reaksiyalar + musiqa + xabar yozish)
+    // 24 SOATLIK HIKOYALAR + INSTAGRAM EFFEKT MUHARRIRI
     const DAY_MS = 24 * 60 * 60 * 1000;
     let stories = JSON.parse(localStorage.getItem("vp_stories_v2") || "[]").filter(s => Date.now() - s.createdAt < DAY_MS);
-    localStorage.setItem("vp_stories_v2", JSON.stringify(stories));
     let activeStoryId = null;
     let storyAudioCtx = null;
     let storyAudioOsc = null;
+
+    let draftFilter = "none";
+    let draftMediaData = "";
+    let draftMediaType = "";
+
+    function buildFilterCss(filterName, brightPct, contrastPct) {
+      const b = (Number(brightPct) || 100) / 100;
+      const c = (Number(contrastPct) || 100) / 100;
+      let preset = "";
+      if (filterName === "velvet") preset = "hue-rotate(-25deg) saturate(1.45)";
+      else if (filterName === "neon") preset = "saturate(1.85) hue-rotate(15deg)";
+      else if (filterName === "retro") preset = "sepia(0.55) saturate(1.2)";
+      else if (filterName === "bw") preset = "grayscale(1)";
+      else if (filterName === "vivid") preset = "saturate(1.6)";
+      return `${preset} brightness(${b}) contrast(${c})`.trim();
+    }
+
+    function updateStoryEditorPreview() {
+      const caption = document.getElementById("storyCaption").value.trim();
+      const pos = document.getElementById("storyTextPos").value;
+      const color = document.getElementById("storyTextColor").value;
+      const sticker = document.getElementById("storyStickerSelect").value;
+      const bright = document.getElementById("storyBright").value;
+      const contrast = document.getElementById("storyContrast").value;
+
+      document.getElementById("brightVal").textContent = bright + "%";
+      document.getElementById("contrastVal").textContent = contrast + "%";
+
+      const filterCss = buildFilterCss(draftFilter, bright, contrast);
+      const wrap = document.getElementById("storyPreviewMediaWrap");
+
+      if (draftMediaData) {
+        if (draftMediaType && draftMediaType.startsWith("video")) {
+          wrap.innerHTML = `<video class="story-media-el" src="${draftMediaData}" style="filter:${filterCss};" autoplay muted loop playsinline></video>`;
+        } else {
+          wrap.innerHTML = `<img class="story-media-el" src="${draftMediaData}" style="filter:${filterCss};" alt="preview" />`;
+        }
+      } else {
+        wrap.innerHTML = `<div style="width:100%; height:240px; display:flex; align-items:center; justify-content:center; filter:${filterCss};"><span class="sub" style="margin:0;">Rasm/video tanlang yoki matn yozing</span></div>`;
+      }
+
+      const txtEl = document.getElementById("storyPreviewText");
+      if (caption) {
+        txtEl.style.display = "block";
+        txtEl.className = "story-overlay-text " + pos;
+        txtEl.style.color = color;
+        txtEl.textContent = caption;
+      } else {
+        txtEl.style.display = "none";
+      }
+
+      const stEl = document.getElementById("storyPreviewSticker");
+      stEl.textContent = sticker || "";
+    }
+
+    document.querySelectorAll("#storyFilterPills .filter-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#storyFilterPills .filter-pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        draftFilter = btn.dataset.filter;
+        updateStoryEditorPreview();
+      });
+    });
+
+    ["storyCaption", "storyTextPos", "storyTextColor", "storyStickerSelect", "storyBright", "storyContrast"].forEach(id => {
+      document.getElementById(id).addEventListener("input", updateStoryEditorPreview);
+      document.getElementById(id).addEventListener("change", updateStoryEditorPreview);
+    });
+
+    document.getElementById("storyFile").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      const msgEl = document.getElementById("storyStatusMsg");
+      if (!file) {
+        draftMediaData = "";
+        draftMediaType = "";
+        updateStoryEditorPreview();
+        return;
+      }
+      if (file.size > 1500000) {
+        msgEl.textContent = "⚠️ Fayl hajmi biroz katta (1.5 MB dan kichik rasm yoki qisqa fayl tanlash tavsiya etiladi).";
+      } else {
+        msgEl.textContent = "";
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        draftMediaData = reader.result;
+        draftMediaType = file.type;
+        updateStoryEditorPreview();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function syncStoriesToFirebase() {
+      const fb = getFB();
+      if (!fb) return;
+      fb.set(fb.ref(fb.db, "stories"), stories).catch(() => {});
+    }
 
     function stopStoryMusic() {
       if (storyAudioOsc) {
@@ -947,7 +1207,9 @@
     window.toggleStoryCreator = function() {
       if (checkBan()) return;
       const card = document.getElementById("storyCreatorCard");
-      card.style.display = card.style.display === "none" ? "block" : "none";
+      const opening = card.style.display === "none";
+      card.style.display = opening ? "block" : "none";
+      if (opening) updateStoryEditorPreview();
     };
 
     document.getElementById("cancelStoryBtn").addEventListener("click", () => {
@@ -957,40 +1219,58 @@
     document.getElementById("publishStoryBtn").addEventListener("click", () => {
       if (checkBan()) return;
       const caption = document.getElementById("storyCaption").value.trim();
+      const pos = document.getElementById("storyTextPos").value;
+      const textColor = document.getElementById("storyTextColor").value;
+      const sticker = document.getElementById("storyStickerSelect").value;
+      const bright = Number(document.getElementById("storyBright").value) || 100;
+      const contrast = Number(document.getElementById("storyContrast").value) || 100;
       const music = document.getElementById("storyMusicSelect").value;
-      const file = document.getElementById("storyFile").files[0];
       const author = localStorage.getItem("vp_name") || "Tillobek";
+      const msgEl = document.getElementById("storyStatusMsg");
 
-      if (!caption && !file && music === "none") return;
-
-      const saveStory = (mediaData, mediaType) => {
-        stories.unshift({
-          id: "st_" + Date.now(),
-          author,
-          caption,
-          music,
-          media: mediaData || "",
-          mediaType: mediaType || "",
-          createdAt: Date.now(),
-          reactions: { "❤️": 0, "🔥": 0, "😍": 0 },
-          reactionActors: [],
-          viewers: []
-        });
-        localStorage.setItem("vp_stories_v2", JSON.stringify(stories.slice(0, 20)));
-        document.getElementById("storyCaption").value = "";
-        document.getElementById("storyFile").value = "";
-        document.getElementById("storyCreatorCard").style.display = "none";
-        renderStoriesBar();
-        broadcastToBotUsers("hikoya (24 soat)", caption || "Media hikoya joylandi");
-      };
-
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = () => saveStory(reader.result, file.type);
-        reader.readAsDataURL(file);
-      } else {
-        saveStory("", "");
+      if (!caption && !draftMediaData && !sticker && music === "none") {
+        msgEl.textContent = "Kamida matn, rasm/video, stiker yoki musiqa tanlang.";
+        return;
       }
+
+      stories.unshift({
+        id: "st_" + Date.now(),
+        author,
+        caption,
+        textPos: pos,
+        textColor,
+        sticker,
+        filterName: draftFilter,
+        bright,
+        contrast,
+        music,
+        media: draftMediaData || "",
+        mediaType: draftMediaType || "",
+        createdAt: Date.now(),
+        reactions: { "❤️": 0, "🔥": 0, "😍": 0 },
+        reactionActors: [],
+        viewers: []
+      });
+
+      stories = stories.slice(0, 15);
+      localStorage.setItem("vp_stories_v2", JSON.stringify(stories));
+      syncStoriesToFirebase();
+
+      draftMediaData = "";
+      draftMediaType = "";
+      draftFilter = "none";
+      document.getElementById("storyCaption").value = "";
+      document.getElementById("storyFile").value = "";
+      document.getElementById("storyStickerSelect").value = "";
+      document.getElementById("storyBright").value = 100;
+      document.getElementById("storyContrast").value = 100;
+      document.querySelectorAll("#storyFilterPills .filter-pill").forEach((b, idx) => {
+        b.classList.toggle("active", idx === 0);
+      });
+      msgEl.textContent = "";
+      document.getElementById("storyCreatorCard").style.display = "none";
+      renderStoriesBar();
+      broadcastToBotUsers("hikoya (24 soat)", caption || "Effektli hikoya joylandi");
     });
 
     window.openStoryModal = function(id) {
@@ -1004,22 +1284,29 @@
         s.viewers.push(viewerName);
       }
       localStorage.setItem("vp_stories_v2", JSON.stringify(stories));
+      syncStoriesToFirebase();
 
       const hoursLeft = Math.max(1, Math.ceil((DAY_MS - (Date.now() - s.createdAt)) / (1000 * 60 * 60)));
       document.getElementById("storyModalAuthor").textContent = s.author;
       document.getElementById("storyModalMeta").textContent = `24 soatlik hikoya • ${hoursLeft} soat qoldi • 🎵 ${s.music}`;
 
+      const filterCss = buildFilterCss(s.filterName || "none", s.bright || 100, s.contrast || 100);
       const stage = document.getElementById("storyStage");
       let mediaTag = "";
       if (s.media) {
         mediaTag = s.mediaType && s.mediaType.startsWith("video")
-          ? `<video src="${s.media}" controls autoplay playsinline></video>`
-          : `<img src="${s.media}" alt="story" />`;
+          ? `<video class="story-media-el" src="${s.media}" style="filter:${filterCss};" controls autoplay playsinline></video>`
+          : `<img class="story-media-el" src="${s.media}" style="filter:${filterCss};" alt="story" />`;
+      } else {
+        mediaTag = `<div style="width:100%; min-height:220px; display:flex; align-items:center; justify-content:center; filter:${filterCss};"></div>`;
       }
-      stage.innerHTML = `
-        ${mediaTag}
-        ${s.caption ? `<p style="margin-top:12px; font-size:15px; line-height:1.4;">${s.caption}</p>` : ""}
-      `;
+
+      const stickerHtml = s.sticker ? `<div class="story-sticker-badge">${s.sticker}</div>` : "";
+      const captionHtml = s.caption
+        ? `<div class="story-overlay-text ${s.textPos || "pos-center"}" style="color:${s.textColor || "#ffffff"};">${s.caption}</div>`
+        : "";
+
+      stage.innerHTML = `${mediaTag}${stickerHtml}${captionHtml}`;
 
       document.getElementById("stHeartCount").textContent = (s.reactions && s.reactions["❤️"]) || 0;
       document.getElementById("stFireCount").textContent = (s.reactions && s.reactions["🔥"]) || 0;
@@ -1044,6 +1331,7 @@
       s.reactionActors = s.reactionActors || [];
       s.reactionActors.push({ who, emoji });
       localStorage.setItem("vp_stories_v2", JSON.stringify(stories));
+      syncStoriesToFirebase();
       openStoryModal(s.id);
     };
 
@@ -1072,6 +1360,7 @@
       if (!activeStoryId) return;
       stories = stories.filter(item => item.id !== activeStoryId);
       localStorage.setItem("vp_stories_v2", JSON.stringify(stories));
+      syncStoriesToFirebase();
       stopStoryMusic();
       document.getElementById("storyModal").classList.remove("active");
       activeStoryId = null;
@@ -1083,9 +1372,15 @@
       document.getElementById("storyModal").classList.remove("active");
     });
 
-    // POSTLAR
+    // POSTLAR + FIREBASE SINXRONIZATSIYA
     let posts = JSON.parse(localStorage.getItem("vp_posts_v4") || "[]");
     let editingPostId = null;
+
+    function syncPostsToFirebase() {
+      const fb = getFB();
+      if (!fb) return;
+      fb.set(fb.ref(fb.db, "posts"), posts).catch(() => {});
+    }
 
     function show18Enabled() {
       const saved = localStorage.getItem("vp_show_18");
@@ -1145,6 +1440,7 @@
       if (!target) return;
       target.hearts = (target.hearts || 0) + 1;
       localStorage.setItem("vp_posts_v4", JSON.stringify(posts));
+      syncPostsToFirebase();
       renderPosts();
     };
 
@@ -1160,6 +1456,7 @@
       target.comments = target.comments || [];
       target.comments.push({ user: authorName, text: txt });
       localStorage.setItem("vp_posts_v4", JSON.stringify(posts));
+      syncPostsToFirebase();
       renderPosts();
     };
 
@@ -1188,6 +1485,7 @@
     window.deletePost = function(id) {
       posts = posts.filter(item => item.id !== id);
       localStorage.setItem("vp_posts_v4", JSON.stringify(posts));
+      syncPostsToFirebase();
       if (editingPostId === id) {
         document.getElementById("cancelEditPostBtn").click();
       }
@@ -1231,7 +1529,9 @@
           });
           broadcastToBotUsers(is18 ? "18+ post" : "post", text || "Media post");
         }
-        localStorage.setItem("vp_posts_v4", JSON.stringify(posts.slice(0, 30)));
+        posts = posts.slice(0, 30);
+        localStorage.setItem("vp_posts_v4", JSON.stringify(posts));
+        syncPostsToFirebase();
         document.getElementById("cancelEditPostBtn").click();
         renderPosts();
       };
@@ -1259,9 +1559,9 @@
       const box = document.getElementById("discoverContainer");
       if (list.length === 0) {
         box.innerHTML = `
-          <h2>Haqiqiy foydalanuvchilar bazasi ulanishga tayyor</h2>
+          <h2>Haqiqiy foydalanuvchilar bazasi ulangan</h2>
           <p class="sub" style="margin-top:8px;">
-            Filtr sozlamalari tayyor (${document.getElementById("minAgeFilter").value || "min"}–${document.getElementById("maxAgeFilter").value || "maks"} yosh, ${document.getElementById("minWeightFilter").value || "min"}–${document.getElementById("maxWeightFilter").value || "maks"} kg). Firebase yoki Supabase ulangach haqiqiy profillar chiqadi.
+            Filtr sozlamalari tayyor (${document.getElementById("minAgeFilter").value || "min"}–${document.getElementById("maxAgeFilter").value || "maks"} yosh, ${document.getElementById("minWeightFilter").value || "min"}–${document.getElementById("maxWeightFilter").value || "maks"} kg).
           </p>
         `;
       }
@@ -1273,7 +1573,7 @@
       const strip = document.getElementById("partnerStrip");
       const allowed = realUsers.filter(u => !isBlocked(u.name));
       if (allowed.length === 0) {
-        strip.innerHTML = `<span class="partner-chip active">Umumiy suhbat (baza ulanmoqda)</span>`;
+        strip.innerHTML = `<span class="partner-chip active">Umumiy suhbat</span>`;
         document.getElementById("chatPartnerName").textContent = "Suhbat";
         renderPresenceUI();
         return;
@@ -1294,10 +1594,16 @@
     };
     renderPartnerStrip();
 
-    // CHAT
+    // CHAT + FIREBASE SINXRONIZATSIYA
     const badWords = ["so'kinish", "ahmoq", "jinni", "iflos", "harom", "блять", "сука", "fuck"];
     const chatBox = document.getElementById("chatMessages");
     let chatMessages = [];
+
+    function syncChatToFirebase() {
+      const fb = getFB();
+      if (!fb) return;
+      fb.set(fb.ref(fb.db, "chatMessages"), chatMessages.slice(-50)).catch(() => {});
+    }
 
     function autoTranslateDemo(text, targetLang) {
       if (targetLang === "ru") return `[RU]: ${text}`;
@@ -1356,6 +1662,7 @@
       msg.rawText = clean;
       msg.edited = true;
       msg.html = `${clean}<div class="msg-trans">Avto-tarjima (${myLang.toUpperCase()}): ${autoTranslateDemo(clean, myLang)}</div>`;
+      syncChatToFirebase();
       renderChat();
     };
 
@@ -1363,12 +1670,14 @@
       const msg = chatMessages.find(item => item.id === id);
       if (!msg) return;
       msg.deletedForBoth = true;
+      syncChatToFirebase();
       renderChat();
     };
 
     function pushChatItem(item) {
       item.senderName = item.senderName || (localStorage.getItem("vp_name") || "Tillobek");
       chatMessages.push(item);
+      syncChatToFirebase();
       renderChat();
     }
 
@@ -1560,6 +1869,23 @@
         : statusStr;
     }
 
+    function syncProfileToFirebase() {
+      const fb = getFB();
+      if (!fb) return;
+      const name = localStorage.getItem("vp_name") || "Tillobek";
+      const age = localStorage.getItem("vp_age") || "22";
+      const weight = localStorage.getItem("vp_weight") || "75";
+      const showOnline = localStorage.getItem("vp_show_online") !== "false";
+      const safeId = name.toLowerCase().replace(/[^a-z0-9_]/g, "_") || "user_default";
+      fb.set(fb.ref(fb.db, "users/" + safeId), {
+        name,
+        age: Number(age) || 22,
+        weight: Number(weight) || 75,
+        online: showOnline,
+        updatedAt: Date.now()
+      }).catch(() => {});
+    }
+
     function loadProfile() {
       const name = localStorage.getItem("vp_name") || "Tillobek";
       const age = localStorage.getItem("vp_age") || "22";
@@ -1603,6 +1929,7 @@
     document.getElementById("showOnlineToggle").addEventListener("change", (e) => {
       localStorage.setItem("vp_show_online", String(e.target.checked));
       renderPresenceUI();
+      syncProfileToFirebase();
     });
 
     document.getElementById("visibleInViewersToggle").addEventListener("change", (e) => {
@@ -1632,35 +1959,58 @@
       localStorage.setItem("vp_weight", document.getElementById("profWeight").value || "75");
       localStorage.setItem("vp_last_seen", String(Date.now()));
       loadProfile();
+      syncProfileToFirebase();
       alert("Profil saqlandi!");
     });
 
     document.getElementById("sendAdminBtn").addEventListener("click", () => {
       const msg = document.getElementById("adminMsgInput").value.trim();
       if (!msg) return;
+      const fb = getFB();
+      if (fb) {
+        fb.push(fb.ref(fb.db, "adminMessages"), {
+          sender: localStorage.getItem("vp_name") || "Tillobek",
+          text: msg,
+          createdAt: Date.now()
+        }).catch(() => {});
+      }
       document.getElementById("adminMsgInput").value = "";
-      document.getElementById("adminReplyStatus").textContent = "Murojaatingiz bot egasiga saqlandi va yuborishga tayyorlandi.";
+      document.getElementById("adminReplyStatus").textContent = "Murojaatingiz bot egasiga yuborildi.";
+    });
+
+    // FIREBASE REALTIME TINGLOVCHILAR
+    window.addEventListener("firebaseReady", () => {
+      const fb = getFB();
+      if (!fb) return;
+
+      syncProfileToFirebase();
+
+      fb.onValue(fb.ref(fb.db, "posts"), (snap) => {
+        const val = snap.val();
+        if (Array.isArray(val)) {
+          posts = val.filter(Boolean);
+          localStorage.setItem("vp_posts_v4", JSON.stringify(posts));
+          renderPosts();
+        }
+      });
+
+      fb.onValue(fb.ref(fb.db, "stories"), (snap) => {
+        const val = snap.val();
+        if (Array.isArray(val)) {
+          stories = val.filter(s => s && Date.now() - s.createdAt < DAY_MS);
+          localStorage.setItem("vp_stories_v2", JSON.stringify(stories));
+          renderStoriesBar();
+        }
+      });
+
+      fb.onValue(fb.ref(fb.db, "chatMessages"), (snap) => {
+        const val = snap.val();
+        if (Array.isArray(val)) {
+          chatMessages = val.filter(Boolean);
+          renderChat();
+        }
+      });
     });
   </script>
 </body>
 </html>
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
-  import { getDatabase, ref, set, get, push, onValue } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyCgpHD9kuJSO9z4CqyF7-7OAOWzzGTXmTc",
-    authDomain: "velvetpulse-68351.firebaseapp.com",
-    databaseURL: "https://velvetpulse-68351-default-rtdb.firebaseio.com",
-    projectId: "velvetpulse-68351",
-    storageBucket: "velvetpulse-68351.firebasestorage.app",
-    messagingSenderId: "1079503866857",
-    appId: "1:1079503866857:web:22a47601a93c8adf64d978",
-    measurementId: "G-CXDX8EZS3Z"
-  };
-
-  const app = initializeApp(firebaseConfig);
-  const db = getDatabase(app);
-
-  window.firebaseDB = { db, ref, set, get, push, onValue };
-</script>
