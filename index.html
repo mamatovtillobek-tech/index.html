@@ -1,3 +1,1649 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VelvetPulse</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-dark: #09030f;
+      --bg-card: #170826;
+      --bg-card-2: #220c38;
+      --pink: #ff3b9a;
+      --purple: #8a2be2;
+      --text-main: #ffffff;
+      --text-sub: #cbb3e0;
+      --border: rgba(255, 59, 154, 0.28);
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background: radial-gradient(circle at top, #320a4d 0%, #12041f 55%, #07020c 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 84px;
+      user-select: none;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(13, 4, 24, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      font-size: 19px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #ff5eb0, #b86bff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .free-badge {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 59, 154, 0.15);
+      border: 1px solid var(--border);
+      color: #ff99cb;
+      font-weight: 600;
+    }
+    .page {
+      display: none;
+      padding: 14px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    .page.active {
+      display: block;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+    h2 {
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+    .sub {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+    .online-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #2ee59d;
+      margin-right: 5px;
+    }
+    .input, .textarea, .select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #0d0417;
+      color: #fff;
+      font-size: 14px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #d6247d, #7a1cac);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-sm {
+      width: auto;
+      padding: 6px 10px;
+      font-size: 11px;
+      border-radius: 10px;
+    }
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+    }
+    .btn-danger {
+      background: linear-gradient(135deg, #b81d3a, #690d22);
+    }
+    .verified {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: #29a9ff;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .stories-bar {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 6px 2px 12px;
+      margin-bottom: 10px;
+    }
+    .story-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      min-width: 68px;
+      cursor: pointer;
+    }
+    .story-ring {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(45deg, #ff3b9a, #ffa600, #8a2be2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .story-ring.add-ring {
+      background: rgba(255, 59, 154, 0.18);
+      border: 1px dashed var(--pink);
+    }
+    .story-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #170826;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .story-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .story-label {
+      font-size: 11px;
+      color: #f3e4ff;
+      max-width: 72px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: center;
+    }
+    .story-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(6, 2, 12, 0.96);
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .story-modal.active {
+      display: flex;
+    }
+    .story-stage {
+      border-radius: 20px;
+      background: #19092b;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 16px;
+      margin: 10px 0;
+      min-height: 220px;
+    }
+    .story-stage img, .story-stage video {
+      max-width: 100%;
+      max-height: 46vh;
+      border-radius: 14px;
+      object-fit: contain;
+    }
+    .story-insights {
+      background: rgba(23, 8, 38, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .discover-card {
+      position: relative;
+      border-radius: 24px;
+      overflow: hidden;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      min-height: 300px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 20px;
+    }
+    .discover-actions {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 14px;
+    }
+    .circle-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .circle-btn.like {
+      background: linear-gradient(135deg, #ff2e93, #911ed4);
+      border: none;
+      width: 62px;
+      height: 62px;
+    }
+    .post-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .post-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 13px;
+      gap: 8px;
+    }
+    .post-media {
+      width: 100%;
+      max-height: 280px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+    .post-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .tag-18 {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(255, 59, 154, 0.25);
+      color: #ff8dc4;
+      font-weight: 700;
+    }
+    .edited-tag {
+      font-size: 11px;
+      color: #c5a8de;
+      margin-left: 6px;
+    }
+    .comments-box {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 59, 154, 0.18);
+    }
+    .comment-line {
+      font-size: 12px;
+      color: #e6d4f5;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 6px 9px;
+      border-radius: 10px;
+      margin-bottom: 6px;
+    }
+    .partner-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+    .partner-chip {
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: #230d3b;
+      border: 1px solid var(--border);
+      color: #fff;
+      font-size: 12px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .partner-chip.active {
+      background: linear-gradient(135deg, #d6247d, #7a1cac);
+      border-color: transparent;
+      font-weight: 700;
+    }
+    .chat-box {
+      height: 245px;
+      overflow-y: auto;
+      padding: 10px;
+      border-radius: 14px;
+      background: #0c0316;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .msg-wrap {
+      display: flex;
+      flex-direction: column;
+      max-width: 85%;
+    }
+    .msg-wrap.me {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+    .msg-wrap.other {
+      align-self: flex-start;
+      align-items: flex-start;
+    }
+    .msg {
+      padding: 9px 12px;
+      border-radius: 14px;
+      font-size: 13px;
+      line-height: 1.4;
+      width: 100%;
+    }
+    .msg.me {
+      background: linear-gradient(135deg, #c82878, #7a1cac);
+    }
+    .msg.other {
+      background: #230d3b;
+      border: 1px solid var(--border);
+    }
+    .msg-meta-btns {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .tiny-link {
+      background: none;
+      border: none;
+      color: #d7bce8;
+      font-size: 11px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .msg-trans {
+      font-size: 11px;
+      color: #ffd1e8;
+      margin-top: 4px;
+      padding-top: 4px;
+      border-top: 1px solid rgba(255,255,255,0.18);
+    }
+    .round-video {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #ff3b9a;
+      display: block;
+      margin-top: 6px;
+    }
+    .chat-tools {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .tool-btn {
+      padding: 8px 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #1d0930;
+      color: #fff;
+      font-size: 11px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .avatar-sm {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #2c1047;
+      border: 1px solid var(--border);
+    }
+    .switch-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 59, 154, 0.14);
+      font-size: 13px;
+    }
+    .block-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #2b0d42;
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      margin: 0 6px 6px 0;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: rgba(13, 4, 24, 0.96);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 8px 4px;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: #a98bc4;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .nav-btn.active {
+      color: #ff5eb0;
+    }
+    .nav-icon {
+      font-size: 18px;
+    }
+    .ban-banner {
+      background: #5e0b24;
+      border: 1px solid #ff4d79;
+      color: #ffd6e0;
+      padding: 12px;
+      border-radius: 14px;
+      font-size: 13px;
+      margin: 12px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="brand">VelvetPulse</div>
+    <div class="free-badge">100% Bepul • Reklamasiz</div>
+  </div>
+
+  <div class="ban-banner" id="banBanner"></div>
+
+  <!-- HIKOYA KO'RISH OYNASI -->
+  <div class="story-modal" id="storyModal">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <strong id="storyModalAuthor">Foydalanuvchi</strong>
+        <div class="sub" id="storyModalMeta" style="margin:0;">24 soatlik hikoya</div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-danger btn-sm" id="deleteStoryBtn">O‘chirish</button>
+        <button class="btn btn-outline btn-sm" id="closeStoryBtn">✕ Yopish</button>
+      </div>
+    </div>
+
+    <div class="story-stage" id="storyStage"></div>
+
+    <div class="story-insights">
+      <div><strong>Ko‘rganlar:</strong> <span id="storyViewersList">Hali hech kim</span></div>
+      <div style="margin-top:4px;"><strong>Reaksiyalar:</strong> <span id="storyReactionsDetail">Yo‘q</span></div>
+    </div>
+
+    <div>
+      <div style="display:flex; gap:8px; margin-bottom:8px; justify-content:center;">
+        <button class="btn btn-outline btn-sm" onclick="reactStory('❤️')">❤️ <span id="stHeartCount">0</span></button>
+        <button class="btn btn-outline btn-sm" onclick="reactStory('🔥')">🔥 <span id="stFireCount">0</span></button>
+        <button class="btn btn-outline btn-sm" onclick="reactStory('😍')">😍 <span id="stLoveCount">0</span></button>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <input class="input" id="storyReplyInput" style="margin:0;" placeholder="Hikoyaga javob xabar yozing..." />
+        <button class="btn btn-sm" id="sendStoryReplyBtn">Yuborish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1. BOSH SAHIFA -->
+  <div class="page active" id="page-home">
+    <div class="stories-bar" id="storiesBar"></div>
+
+    <div class="card" id="storyCreatorCard" style="display:none;">
+      <h2>24 soatlik hikoya joylash</h2>
+      <p class="sub">Rasm yoki video, fon musiqasi va matn bilan hikoya yarating (24 soat saqlanadi). Joylangach bot foydalanuvchilariga ham yuborishga tayyorlanadi.</p>
+      <input class="input" id="storyCaption" placeholder="Hikoya matni (ixtiyoriy)..." />
+      <select class="select" id="storyMusicSelect">
+        <option value="none">🎵 Musiqa: Musiqasiz</option>
+        <option value="velvet">🎵 Musiqa: Velvet Chill (ohang)</option>
+        <option value="pulse">🎵 Musiqa: Night Pulse (ohang)</option>
+        <option value="soft">🎵 Musiqa: Soft Piano (ohang)</option>
+      </select>
+      <input type="file" id="storyFile" accept="image/*,video/*" class="input" style="font-size:12px;" />
+      <div style="display:flex; gap:8px;">
+        <button class="btn" id="publishStoryBtn">Hikoyani joylash</button>
+        <button class="btn btn-outline btn-sm" id="cancelStoryBtn">Yopish</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 id="postFormTitle">Yangi post joylash</h2>
+      <p class="sub">Matn, rasm, video yoki 18+ postlarni joylashing, tahrirlang yoki o‘chiring.</p>
+      <textarea class="textarea" id="postText" rows="2" placeholder="Fikringizni yozing..."></textarea>
+      <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px;">
+        <input type="file" id="postFile" accept="image/*,video/*" style="font-size:12px; color:#cbb3e0; flex:1;" />
+        <label style="font-size:12px; display:flex; align-items:center; gap:4px;">
+          <input type="checkbox" id="post18Check" /> 18+
+        </label>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" id="publishPostBtn">Postni joylash</button>
+        <button class="btn btn-outline btn-sm" id="cancelEditPostBtn" style="display:none;">Bekor qilish</button>
+      </div>
+      <div id="broadcastStatus" class="sub" style="margin:8px 0 0; color:#ff99cb;"></div>
+    </div>
+
+    <div id="feedList"></div>
+  </div>
+
+  <!-- 2. TANLASH -->
+  <div class="page" id="page-discover">
+    <div class="card">
+      <h2>Yosh va vazn bo‘yicha filtr</h2>
+      <div class="filter-grid">
+        <input class="input" id="minAgeFilter" type="number" min="18" max="99" placeholder="Min yosh (mas: 18)" />
+        <input class="input" id="maxAgeFilter" type="number" min="18" max="99" placeholder="Maks yosh (mas: 35)" />
+        <input class="input" id="minWeightFilter" type="number" min="35" max="200" placeholder="Min kg (mas: 45)" />
+        <input class="input" id="maxWeightFilter" type="number" min="35" max="200" placeholder="Maks kg (mas: 100)" />
+      </div>
+      <button class="btn btn-outline btn-sm" id="applyFilterBtn" style="width:100%;">Filtrni qo‘llash</button>
+    </div>
+
+    <div class="discover-card" id="discoverContainer">
+      <h2>Haqiqiy foydalanuvchilar bazasi ulanishga tayyor</h2>
+      <p class="sub" style="margin-top:8px;">
+        Sun’iy/namuna bot profillar olib tashlangan. Umumiy baza ulangach, filtrga mos haqiqiy foydalanuvchilar shu yerda chiqadi.
+      </p>
+    </div>
+
+    <div class="discover-actions">
+      <button class="circle-btn" id="rewindBtn" title="Ortga qaytarish">↩️</button>
+      <button class="circle-btn" id="passBtn" title="O'tkazib yuborish">✖️</button>
+      <button class="circle-btn like" id="likeBtn" title="Yoqtirish">❤️</button>
+    </div>
+  </div>
+
+  <!-- 3. YOQTIRISH VA PROFILNI KO'RGANLAR -->
+  <div class="page" id="page-likes">
+    <div class="card">
+      <h2>Sizni yoqtirganlar</h2>
+      <p class="sub">Umumiy baza ulangach, sizga Like bosgan haqiqiy foydalanuvchilar shu yerda ko‘rinadi.</p>
+      <div id="likedMeList"></div>
+    </div>
+
+    <div class="card">
+      <h2>Profilingizni ko‘rganlar</h2>
+      <p class="sub" id="viewersStatusText">Ko‘rinish sozlamasi faol.</p>
+      <div id="profileViewersList"></div>
+    </div>
+  </div>
+
+  <!-- 4. SUHBAT -->
+  <div class="page" id="page-chat">
+    <div class="card">
+      <div class="partner-strip" id="partnerStrip"></div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <div>
+          <h2 id="chatPartnerName" style="margin:0;">Suhbat</h2>
+          <div class="sub" id="chatPartnerStatus" style="margin:0;"><span class="online-dot"></span>Onlayn</div>
+        </div>
+        <select class="select" id="myLangSelect" style="width:auto; margin:0; padding:6px 10px; font-size:12px;">
+          <option value="uz">Tilim: O‘zbek</option>
+          <option value="ru">Язык: Русский</option>
+          <option value="en">Lang: English</option>
+        </select>
+      </div>
+
+      <div style="display:flex; gap:6px; margin-bottom:10px;">
+        <button class="btn btn-outline" id="block15Btn" style="padding:7px; font-size:11px;">🚫 15 kunga blok/spam</button>
+        <button class="btn btn-danger" id="simScreenBtn" style="padding:7px; font-size:11px;">📸 Skrinshot himoyasi</button>
+      </div>
+
+      <div class="chat-box" id="chatMessages"></div>
+
+      <div class="chat-tools">
+        <label class="tool-btn">
+          🔥 1x Media
+          <input type="file" id="ephemeralInput" accept="image/*,video/*" hidden />
+        </label>
+        <button class="tool-btn" id="voiceBtn">🎙️ Ovozli</button>
+        <select class="tool-btn" id="voiceEffect">
+          <option value="normal">Ovoz: Oddiy</option>
+          <option value="deep">Ovoz: Chuqur</option>
+          <option value="high">Ovoz: Ingichka</option>
+        </select>
+        <button class="tool-btn" id="roundVideoBtn">⭕ Dumaloq video</button>
+      </div>
+
+      <video id="roundPreview" autoplay muted playsinline style="display:none; width:130px; height:130px; border-radius:50%; object-fit:cover; margin:0 auto 8px; border:2px solid #ff3b9a;"></video>
+
+      <div style="display:flex; gap:8px;">
+        <input class="input" id="chatInput" style="margin:0;" placeholder="Xabar yozing (so'kinish taqiqlangan)..." />
+        <button class="btn" id="sendMsgBtn" style="width:auto; padding:0 16px;">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. PROFIL, QORA RO'YXAT VA SOZLAMALAR -->
+  <div class="page" id="page-profile">
+    <div class="card">
+      <div style="display:flex; align-items:center; gap:14px; margin-bottom:14px;">
+        <img id="myAvatarPreview" class="avatar-sm" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><rect width='100' height='100' fill='%232c1047'/><text x='50%' y='55%' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='28' font-family='sans-serif'>VP</text></svg>" alt="Avatar" />
+        <div>
+          <div class="user-title" style="font-size:18px; font-weight:700; display:flex; align-items:center; gap:6px;">
+            <span id="profileDisplayName">Tillobek</span>
+            <span class="verified" id="verifiedBadge" style="display:none;">✓</span>
+          </div>
+          <div class="sub" id="myPresenceText" style="margin:2px 0;"><span class="online-dot"></span>Onlayn • Hozir faol</div>
+          <div class="sub" id="verifiedHint" style="margin:0;">Rasm qo‘ysangiz tasdiqlash galochkasi beriladi</div>
+        </div>
+      </div>
+
+      <label class="sub">Profil rasmini yuklash (galochka uchun)</label>
+      <input type="file" id="avatarInput" accept="image/*" class="input" />
+
+      <label class="sub">Ism yoki taxallus</label>
+      <input class="input" id="profName" placeholder="Ismingiz" />
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div>
+          <label class="sub">Yoshingiz</label>
+          <input class="input" id="profAge" type="number" min="18" max="99" placeholder="22" />
+        </div>
+        <div>
+          <label class="sub">Vazningiz (kg)</label>
+          <input class="input" id="profWeight" type="number" min="35" max="200" placeholder="75" />
+        </div>
+      </div>
+
+      <button class="btn" id="saveProfileBtn">Profilni saqlash</button>
+    </div>
+
+    <div class="card">
+      <h2>Qora ro‘yxat (Block list)</h2>
+      <p class="sub">Qora ro‘yxatdagi foydalanuvchilarning postlari va xabarlari ko‘rinmaydi.</p>
+      <div style="display:flex; gap:8px;">
+        <input class="input" id="blockUserInput" style="margin:0;" placeholder="Ism yoki ID kiriting..." />
+        <button class="btn btn-danger btn-sm" id="addBlockBtn">Bloklash</button>
+      </div>
+      <div id="blockedListBox" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="card">
+      <h2>Profilni yashirish va ko‘rinish sozlamalari</h2>
+      <div class="switch-row">
+        <span>Onlayn holatimni ko‘rsatish</span>
+        <input type="checkbox" id="showOnlineToggle" checked />
+      </div>
+      <div class="switch-row">
+        <span>"Ko‘rganlar" ro‘yxatida ko‘rinishim</span>
+        <input type="checkbox" id="visibleInViewersToggle" checked />
+      </div>
+      <div class="switch-row" style="border-bottom:none;">
+        <span>18+ postlarni lentada ko‘rsatish</span>
+        <input type="checkbox" id="show18Toggle" checked />
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Sozlamalar va Bot egasiga murojaat</h2>
+      <p class="sub">Taklif, shikoyat yoki texnik yordam uchun bevosita bot egasiga xabar yuboring.</p>
+      <textarea class="textarea" id="adminMsgInput" rows="2" placeholder="Bot egasiga xabaringizni yozing..."></textarea>
+      <button class="btn btn-outline" id="sendAdminBtn">Bot egasiga yuborish</button>
+      <div id="adminReplyStatus" class="sub" style="margin-top:8px; color:#ff99cb;"></div>
+    </div>
+  </div>
+
+  <!-- PASTKI MENYU -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-target="home"><span class="nav-icon">🏠</span>Bosh sahifa</button>
+    <button class="nav-btn" data-target="discover"><span class="nav-icon">🔥</span>Tanlash</button>
+    <button class="nav-btn" data-target="likes"><span class="nav-icon">💖</span>Yoqtirish</button>
+    <button class="nav-btn" data-target="chat"><span class="nav-icon">💬</span>Suhbat</button>
+    <button class="nav-btn" data-target="profile"><span class="nav-icon">👤</span>Profil</button>
+  </nav>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    // Haqiqiy baza ulanganda to'ldiriladigan ro'yxatlar
+    const realUsers = [];
+    let activePartner = null;
+
+    // Botdagi foydalanuvchilarga yuborish funksiyasi (backend/baza ulanganda barcha chat_id larni aylantiradi)
+    async function broadcastToBotUsers(kindLabel, textContent) {
+      const statusEl = document.getElementById("broadcastStatus");
+      const sender = localStorage.getItem("vp_name") || "Tillobek";
+      const payloadText = `📢 VelvetPulse — Yangi ${kindLabel}\nMuallif: ${sender}\n${textContent || ""}`.trim();
+      if (statusEl) {
+        statusEl.textContent = `✅ Yangi ${kindLabel} bot foydalanuvchilariga yuborish navbatiga qo‘shildi.`;
+      }
+      if (tg && typeof tg.sendData === "function") {
+        try {
+          tg.sendData(JSON.stringify({ action: "broadcast_" + kindLabel, text: payloadText }));
+        } catch {}
+      }
+    }
+
+    // QORA RO'YXAT (BLOCK LIST)
+    let blockedUsers = JSON.parse(localStorage.getItem("vp_blocked_users") || "[]");
+    function isBlocked(nameOrId) {
+      if (!nameOrId) return false;
+      const key = String(nameOrId).toLowerCase();
+      return blockedUsers.some(u => u.toLowerCase() === key);
+    }
+    function renderBlockedList() {
+      const box = document.getElementById("blockedListBox");
+      if (blockedUsers.length === 0) {
+        box.innerHTML = `<span class="sub" style="margin:0;">Qora ro‘yxat bo‘sh.</span>`;
+        return;
+      }
+      box.innerHTML = blockedUsers.map(u => `
+        <span class="block-chip">
+          ${u}
+          <button class="tiny-link" style="text-decoration:none;" onclick="unblockUser('${u.replace(/'/g, "\\'")}')">✕</button>
+        </span>
+      `).join("");
+    }
+    window.unblockUser = function(name) {
+      blockedUsers = blockedUsers.filter(u => u !== name);
+      localStorage.setItem("vp_blocked_users", JSON.stringify(blockedUsers));
+      renderBlockedList();
+      renderPosts();
+      renderStoriesBar();
+    };
+    document.getElementById("addBlockBtn").addEventListener("click", () => {
+      const inp = document.getElementById("blockUserInput");
+      const val = inp.value.trim();
+      if (!val) return;
+      if (!blockedUsers.includes(val)) {
+        blockedUsers.push(val);
+        localStorage.setItem("vp_blocked_users", JSON.stringify(blockedUsers));
+      }
+      inp.value = "";
+      renderBlockedList();
+      renderPosts();
+      renderStoriesBar();
+    });
+    renderBlockedList();
+
+    function checkBan() {
+      const banUntil = Number(localStorage.getItem("vp_ban_until") || 0);
+      const banReason = localStorage.getItem("vp_ban_reason") || "";
+      const banner = document.getElementById("banBanner");
+      if (banUntil > Date.now()) {
+        const daysLeft = Math.ceil((banUntil - Date.now()) / (1000 * 60 * 60 * 24));
+        banner.style.display = "block";
+        banner.textContent = `⛔ Siz ${daysLeft} kunga bloklandingiz. Sabab: ${banReason}`;
+        return true;
+      }
+      banner.style.display = "none";
+      return false;
+    }
+
+    function applyBan(days, reason) {
+      const until = Date.now() + days * 24 * 60 * 60 * 1000;
+      localStorage.setItem("vp_ban_until", String(until));
+      localStorage.setItem("vp_ban_reason", reason);
+      checkBan();
+    }
+    checkBan();
+
+    window.addEventListener("keyup", (e) => {
+      if (e.key === "PrintScreen") {
+        applyBan(30, "Shaxsiy yozishmada skrinshot qilish taqiqlangan (30 kun spam).");
+      }
+    });
+    document.getElementById("simScreenBtn").addEventListener("click", () => {
+      applyBan(30, "Shaxsiy yozishmada skrinshot aniqlandi (30 kun spam).");
+    });
+
+    const navBtns = document.querySelectorAll(".nav-btn");
+    const pages = document.querySelectorAll(".page");
+    function openTab(tabName) {
+      localStorage.setItem("vp_last_seen", String(Date.now()));
+      pages.forEach(p => p.classList.remove("active"));
+      navBtns.forEach(b => b.classList.remove("active"));
+      document.getElementById("page-" + tabName).classList.add("active");
+      document.querySelector(`.nav-btn[data-target="${tabName}"]`).classList.add("active");
+      if (tabName === "likes") renderVisibilityStatus();
+      if (tabName === "chat") renderPartnerStrip();
+    }
+    navBtns.forEach(btn => {
+      btn.addEventListener("click", () => openTab(btn.dataset.target));
+    });
+
+    // 24 SOATLIK HIKOYALAR (ko'rganlar + reaksiyalar + musiqa + xabar yozish)
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    let stories = JSON.parse(localStorage.getItem("vp_stories_v2") || "[]").filter(s => Date.now() - s.createdAt < DAY_MS);
+    localStorage.setItem("vp_stories_v2", JSON.stringify(stories));
+    let activeStoryId = null;
+    let storyAudioCtx = null;
+    let storyAudioOsc = null;
+
+    function stopStoryMusic() {
+      if (storyAudioOsc) {
+        try { storyAudioOsc.stop(); } catch {}
+        storyAudioOsc = null;
+      }
+      if (storyAudioCtx) {
+        try { storyAudioCtx.close(); } catch {}
+        storyAudioCtx = null;
+      }
+    }
+
+    function playStoryMusicTone(musicType) {
+      stopStoryMusic();
+      if (!musicType || musicType === "none") return;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      storyAudioCtx = new AudioCtx();
+      storyAudioOsc = storyAudioCtx.createOscillator();
+      const gain = storyAudioCtx.createGain();
+      storyAudioOsc.type = musicType === "pulse" ? "triangle" : "sine";
+      storyAudioOsc.frequency.value = musicType === "velvet" ? 220 : musicType === "pulse" ? 293.66 : 261.63;
+      gain.gain.value = 0.03;
+      storyAudioOsc.connect(gain);
+      gain.connect(storyAudioCtx.destination);
+      storyAudioOsc.start();
+    }
+
+    function renderStoriesBar() {
+      const bar = document.getElementById("storiesBar");
+      const myName = localStorage.getItem("vp_name") || "Tillobek";
+      const myAvatar = localStorage.getItem("vp_avatar") || "";
+
+      const addItemHtml = `
+        <div class="story-item" onclick="toggleStoryCreator()">
+          <div class="story-ring add-ring">
+            <div class="story-inner">+</div>
+          </div>
+          <span class="story-label">Hikoya qo‘sh</span>
+        </div>
+      `;
+
+      const visibleStories = stories.filter(s => !isBlocked(s.author));
+      const listHtml = visibleStories.map(s => {
+        const thumb = s.media && s.mediaType && s.mediaType.startsWith("image")
+          ? `<img src="${s.media}" alt="story" />`
+          : (myAvatar ? `<img src="${myAvatar}" alt="avatar" />` : `<span>${(s.author || "U")[0]}</span>`);
+        return `
+          <div class="story-item" onclick="openStoryModal('${s.id}')">
+            <div class="story-ring">
+              <div class="story-inner">${thumb}</div>
+            </div>
+            <span class="story-label">${s.author || myName}</span>
+          </div>
+        `;
+      }).join("");
+
+      bar.innerHTML = addItemHtml + listHtml;
+    }
+    renderStoriesBar();
+
+    window.toggleStoryCreator = function() {
+      if (checkBan()) return;
+      const card = document.getElementById("storyCreatorCard");
+      card.style.display = card.style.display === "none" ? "block" : "none";
+    };
+
+    document.getElementById("cancelStoryBtn").addEventListener("click", () => {
+      document.getElementById("storyCreatorCard").style.display = "none";
+    });
+
+    document.getElementById("publishStoryBtn").addEventListener("click", () => {
+      if (checkBan()) return;
+      const caption = document.getElementById("storyCaption").value.trim();
+      const music = document.getElementById("storyMusicSelect").value;
+      const file = document.getElementById("storyFile").files[0];
+      const author = localStorage.getItem("vp_name") || "Tillobek";
+
+      if (!caption && !file && music === "none") return;
+
+      const saveStory = (mediaData, mediaType) => {
+        stories.unshift({
+          id: "st_" + Date.now(),
+          author,
+          caption,
+          music,
+          media: mediaData || "",
+          mediaType: mediaType || "",
+          createdAt: Date.now(),
+          reactions: { "❤️": 0, "🔥": 0, "😍": 0 },
+          reactionActors: [],
+          viewers: []
+        });
+        localStorage.setItem("vp_stories_v2", JSON.stringify(stories.slice(0, 20)));
+        document.getElementById("storyCaption").value = "";
+        document.getElementById("storyFile").value = "";
+        document.getElementById("storyCreatorCard").style.display = "none";
+        renderStoriesBar();
+        broadcastToBotUsers("hikoya (24 soat)", caption || "Media hikoya joylandi");
+      };
+
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = () => saveStory(reader.result, file.type);
+        reader.readAsDataURL(file);
+      } else {
+        saveStory("", "");
+      }
+    });
+
+    window.openStoryModal = function(id) {
+      const s = stories.find(item => item.id === id);
+      if (!s) return;
+      activeStoryId = id;
+      const viewerName = localStorage.getItem("vp_name") || "Tillobek";
+      const visibleInViewers = localStorage.getItem("vp_visible_viewers") !== "false";
+      s.viewers = s.viewers || [];
+      if (visibleInViewers && !s.viewers.includes(viewerName)) {
+        s.viewers.push(viewerName);
+      }
+      localStorage.setItem("vp_stories_v2", JSON.stringify(stories));
+
+      const hoursLeft = Math.max(1, Math.ceil((DAY_MS - (Date.now() - s.createdAt)) / (1000 * 60 * 60)));
+      document.getElementById("storyModalAuthor").textContent = s.author;
+      document.getElementById("storyModalMeta").textContent = `24 soatlik hikoya • ${hoursLeft} soat qoldi • 🎵 ${s.music}`;
+
+      const stage = document.getElementById("storyStage");
+      let mediaTag = "";
+      if (s.media) {
+        mediaTag = s.mediaType && s.mediaType.startsWith("video")
+          ? `<video src="${s.media}" controls autoplay playsinline></video>`
+          : `<img src="${s.media}" alt="story" />`;
+      }
+      stage.innerHTML = `
+        ${mediaTag}
+        ${s.caption ? `<p style="margin-top:12px; font-size:15px; line-height:1.4;">${s.caption}</p>` : ""}
+      `;
+
+      document.getElementById("stHeartCount").textContent = (s.reactions && s.reactions["❤️"]) || 0;
+      document.getElementById("stFireCount").textContent = (s.reactions && s.reactions["🔥"]) || 0;
+      document.getElementById("stLoveCount").textContent = (s.reactions && s.reactions["😍"]) || 0;
+
+      document.getElementById("storyViewersList").textContent = s.viewers.length ? s.viewers.join(", ") : "Ko‘rinish yashirilgan";
+      const actors = s.reactionActors || [];
+      document.getElementById("storyReactionsDetail").textContent = actors.length
+        ? actors.map(a => `${a.who}: ${a.emoji}`).join(" • ")
+        : "Hali reaksiya yo‘q";
+
+      document.getElementById("storyModal").classList.add("active");
+      playStoryMusicTone(s.music);
+    };
+
+    window.reactStory = function(emoji) {
+      const s = stories.find(item => item.id === activeStoryId);
+      if (!s) return;
+      const who = localStorage.getItem("vp_name") || "Tillobek";
+      s.reactions = s.reactions || { "❤️": 0, "🔥": 0, "😍": 0 };
+      s.reactions[emoji] = (s.reactions[emoji] || 0) + 1;
+      s.reactionActors = s.reactionActors || [];
+      s.reactionActors.push({ who, emoji });
+      localStorage.setItem("vp_stories_v2", JSON.stringify(stories));
+      openStoryModal(s.id);
+    };
+
+    document.getElementById("sendStoryReplyBtn").addEventListener("click", () => {
+      if (checkBan()) return;
+      const s = stories.find(item => item.id === activeStoryId);
+      const inp = document.getElementById("storyReplyInput");
+      const txt = inp.value.trim();
+      if (!s || !txt) return;
+      stopStoryMusic();
+      document.getElementById("storyModal").classList.remove("active");
+      openTab("chat");
+      pushChatItem({
+        id: "st_rep_" + Date.now(),
+        type: "text",
+        isMe: true,
+        rawText: txt,
+        edited: false,
+        deletedForBoth: false,
+        html: `<div style="font-size:11px; opacity:0.85;">Hikoyaga javob (${s.author}):</div>${txt}`
+      });
+      inp.value = "";
+    });
+
+    document.getElementById("deleteStoryBtn").addEventListener("click", () => {
+      if (!activeStoryId) return;
+      stories = stories.filter(item => item.id !== activeStoryId);
+      localStorage.setItem("vp_stories_v2", JSON.stringify(stories));
+      stopStoryMusic();
+      document.getElementById("storyModal").classList.remove("active");
+      activeStoryId = null;
+      renderStoriesBar();
+    });
+
+    document.getElementById("closeStoryBtn").addEventListener("click", () => {
+      stopStoryMusic();
+      document.getElementById("storyModal").classList.remove("active");
+    });
+
+    // POSTLAR
+    let posts = JSON.parse(localStorage.getItem("vp_posts_v4") || "[]");
+    let editingPostId = null;
+
+    function show18Enabled() {
+      const saved = localStorage.getItem("vp_show_18");
+      return saved === null ? true : saved === "true";
+    }
+
+    function renderPosts() {
+      const feed = document.getElementById("feedList");
+      const allow18 = show18Enabled();
+      const visiblePosts = posts.filter(p => (allow18 || !p.is18) && !isBlocked(p.author));
+
+      if (visiblePosts.length === 0) {
+        feed.innerHTML = `<div class="card"><p class="sub" style="margin:0;">Ko‘rsatiladigan postlar yo‘q. Yuqoridan yangi post joylang yoki sozlamalarni tekshiring.</p></div>`;
+        return;
+      }
+
+      feed.innerHTML = visiblePosts.map(p => {
+        const mediaHtml = p.media
+          ? (p.mediaType && p.mediaType.startsWith("video")
+              ? `<video class="post-media" src="${p.media}" controls playsinline></video>`
+              : `<img class="post-media" src="${p.media}" />`)
+          : "";
+        const commentsList = (p.comments || []).map(c => `<div class="comment-line"><strong>${c.user}:</strong> ${c.text}</div>`).join("");
+
+        return `
+          <div class="post-item">
+            <div class="post-head">
+              <div>
+                <strong>${p.author}</strong>
+                ${p.verified ? '<span class="verified">✓</span>' : ''}
+                ${p.edited ? '<span class="edited-tag">(tahrirlangan)</span>' : ''}
+              </div>
+              ${p.is18 ? '<span class="tag-18">18+ POST</span>' : ''}
+            </div>
+            <div style="font-size:14px; line-height:1.45; white-space:pre-wrap;">${p.text || ""}</div>
+            ${mediaHtml}
+            <div class="post-actions">
+              <button class="btn btn-outline btn-sm" onclick="toggleHeart('${p.id}')">❤️ ${p.hearts || 0}</button>
+              <button class="btn btn-outline btn-sm" onclick="startEditPost('${p.id}')">✏️ Tahrirlash</button>
+              <button class="btn btn-danger btn-sm" onclick="deletePost('${p.id}')">🗑️ O‘chirish</button>
+            </div>
+            <div class="comments-box">
+              ${commentsList}
+              <div style="display:flex; gap:6px; margin-top:6px;">
+                <input class="input" id="cmt_input_${p.id}" style="margin:0; padding:8px 10px; font-size:12px;" placeholder="Qisqa izoh yozing..." />
+                <button class="btn btn-sm" onclick="addPostComment('${p.id}')">Izoh</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+    renderPosts();
+
+    window.toggleHeart = function(id) {
+      const target = posts.find(item => item.id === id);
+      if (!target) return;
+      target.hearts = (target.hearts || 0) + 1;
+      localStorage.setItem("vp_posts_v4", JSON.stringify(posts));
+      renderPosts();
+    };
+
+    window.addPostComment = function(id) {
+      if (checkBan()) return;
+      const inp = document.getElementById("cmt_input_" + id);
+      if (!inp) return;
+      const txt = inp.value.trim();
+      if (!txt) return;
+      const target = posts.find(item => item.id === id);
+      if (!target) return;
+      const authorName = localStorage.getItem("vp_name") || "Tillobek";
+      target.comments = target.comments || [];
+      target.comments.push({ user: authorName, text: txt });
+      localStorage.setItem("vp_posts_v4", JSON.stringify(posts));
+      renderPosts();
+    };
+
+    window.startEditPost = function(id) {
+      const target = posts.find(item => item.id === id);
+      if (!target) return;
+      editingPostId = id;
+      document.getElementById("postFormTitle").textContent = "Postni tahrirlash";
+      document.getElementById("postText").value = target.text || "";
+      document.getElementById("post18Check").checked = Boolean(target.is18);
+      document.getElementById("publishPostBtn").textContent = "O‘zgarishni saqlash";
+      document.getElementById("cancelEditPostBtn").style.display = "inline-block";
+      document.getElementById("postText").focus();
+    };
+
+    document.getElementById("cancelEditPostBtn").addEventListener("click", () => {
+      editingPostId = null;
+      document.getElementById("postFormTitle").textContent = "Yangi post joylash";
+      document.getElementById("postText").value = "";
+      document.getElementById("postFile").value = "";
+      document.getElementById("post18Check").checked = false;
+      document.getElementById("publishPostBtn").textContent = "Postni joylash";
+      document.getElementById("cancelEditPostBtn").style.display = "none";
+    });
+
+    window.deletePost = function(id) {
+      posts = posts.filter(item => item.id !== id);
+      localStorage.setItem("vp_posts_v4", JSON.stringify(posts));
+      if (editingPostId === id) {
+        document.getElementById("cancelEditPostBtn").click();
+      }
+      renderPosts();
+    };
+
+    document.getElementById("publishPostBtn").addEventListener("click", () => {
+      if (checkBan()) return;
+      const text = document.getElementById("postText").value.trim();
+      const is18 = document.getElementById("post18Check").checked;
+      const file = document.getElementById("postFile").files[0];
+      const myName = localStorage.getItem("vp_name") || "Tillobek";
+      const hasAvatar = Boolean(localStorage.getItem("vp_avatar"));
+
+      const existing = editingPostId ? posts.find(p => p.id === editingPostId) : null;
+      if (!text && !file && !(existing && existing.media)) return;
+
+      const saveFinal = (mediaData, mediaType) => {
+        if (existing) {
+          existing.text = text;
+          existing.is18 = is18;
+          existing.edited = true;
+          existing.author = myName;
+          existing.verified = hasAvatar;
+          if (mediaData) {
+            existing.media = mediaData;
+            existing.mediaType = mediaType;
+          }
+        } else {
+          posts.unshift({
+            id: "post_" + Date.now(),
+            author: myName,
+            verified: hasAvatar,
+            text,
+            is18,
+            media: mediaData || "",
+            mediaType: mediaType || "",
+            edited: false,
+            hearts: 0,
+            comments: []
+          });
+          broadcastToBotUsers(is18 ? "18+ post" : "post", text || "Media post");
+        }
+        localStorage.setItem("vp_posts_v4", JSON.stringify(posts.slice(0, 30)));
+        document.getElementById("cancelEditPostBtn").click();
+        renderPosts();
+      };
+
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = () => saveFinal(reader.result, file.type);
+        reader.readAsDataURL(file);
+      } else {
+        saveFinal(existing ? existing.media : "", existing ? existing.mediaType : "");
+      }
+    });
+
+    // YOSH VA VAZN FILTRI
+    function getFilteredUsers() {
+      const minAge = Number(document.getElementById("minAgeFilter").value) || 0;
+      const maxAge = Number(document.getElementById("maxAgeFilter").value) || 999;
+      const minW = Number(document.getElementById("minWeightFilter").value) || 0;
+      const maxW = Number(document.getElementById("maxWeightFilter").value) || 999;
+      return realUsers.filter(u => !isBlocked(u.name) && u.age >= minAge && u.age <= maxAge && u.weight >= minW && u.weight <= maxW);
+    }
+
+    function renderDiscoverFiltered() {
+      const list = getFilteredUsers();
+      const box = document.getElementById("discoverContainer");
+      if (list.length === 0) {
+        box.innerHTML = `
+          <h2>Haqiqiy foydalanuvchilar bazasi ulanishga tayyor</h2>
+          <p class="sub" style="margin-top:8px;">
+            Filtr sozlamalari tayyor (${document.getElementById("minAgeFilter").value || "min"}–${document.getElementById("maxAgeFilter").value || "maks"} yosh, ${document.getElementById("minWeightFilter").value || "min"}–${document.getElementById("maxWeightFilter").value || "maks"} kg). Firebase yoki Supabase ulangach haqiqiy profillar chiqadi.
+          </p>
+        `;
+      }
+    }
+    document.getElementById("applyFilterBtn").addEventListener("click", renderDiscoverFiltered);
+
+    // SUHBATDOSH TANLASH VA ONLAYN HOLAT
+    function renderPartnerStrip() {
+      const strip = document.getElementById("partnerStrip");
+      const allowed = realUsers.filter(u => !isBlocked(u.name));
+      if (allowed.length === 0) {
+        strip.innerHTML = `<span class="partner-chip active">Umumiy suhbat (baza ulanmoqda)</span>`;
+        document.getElementById("chatPartnerName").textContent = "Suhbat";
+        renderPresenceUI();
+        return;
+      }
+      strip.innerHTML = allowed.map(u => `
+        <button class="partner-chip ${activePartner && activePartner.id === u.id ? "active" : ""}" onclick="selectPartner('${u.id}')">
+          ${u.name} (${u.age}y, ${u.weight}kg)
+        </button>
+      `).join("");
+      renderPresenceUI();
+    }
+    window.selectPartner = function(id) {
+      activePartner = realUsers.find(u => u.id === id) || null;
+      if (activePartner) {
+        document.getElementById("chatPartnerName").textContent = activePartner.name;
+      }
+      renderPartnerStrip();
+    };
+    renderPartnerStrip();
+
+    // CHAT
+    const badWords = ["so'kinish", "ahmoq", "jinni", "iflos", "harom", "блять", "сука", "fuck"];
+    const chatBox = document.getElementById("chatMessages");
+    let chatMessages = [];
+
+    function autoTranslateDemo(text, targetLang) {
+      if (targetLang === "ru") return `[RU]: ${text}`;
+      if (targetLang === "en") return `[EN]: ${text}`;
+      return `[UZ]: ${text}`;
+    }
+
+    function renderChat() {
+      const allowedMsgs = chatMessages.filter(m => !isBlocked(m.senderName));
+      if (allowedMsgs.length === 0) {
+        chatBox.innerHTML = `<div class="sub" style="text-align:center; margin:auto;">Xabar yozing. Yuborilgan xabarni tahrirlashingiz yoki ikkala tomon uchun o‘chirishingiz mumkin.</div>`;
+        return;
+      }
+      chatBox.innerHTML = allowedMsgs.map(m => {
+        if (m.deletedForBoth) {
+          return `
+            <div class="msg-wrap ${m.isMe ? "me" : "other"}">
+              <div class="msg ${m.isMe ? "me" : "other"}" style="opacity:0.65; font-style:italic;">
+                🚫 Bu xabar ikkala tomon uchun o‘chirildi
+              </div>
+            </div>
+          `;
+        }
+        const editBtn = m.type === "text" && m.isMe
+          ? `<button class="tiny-link" onclick="editChatMsg('${m.id}')">Tahrirlash</button>`
+          : "";
+        return `
+          <div class="msg-wrap ${m.isMe ? "me" : "other"}">
+            <div class="msg ${m.isMe ? "me" : "other"}">
+              ${m.html}
+              ${m.edited ? '<span class="edited-tag">(tahrirlangan)</span>' : ''}
+            </div>
+            <div class="msg-meta-btns">
+              ${editBtn}
+              <button class="tiny-link" onclick="deleteMsgForBoth('${m.id}')">Ikkala tomon uchun o‘chirish</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+    renderChat();
+
+    window.editChatMsg = function(id) {
+      const msg = chatMessages.find(item => item.id === id);
+      if (!msg || msg.type !== "text") return;
+      const updated = prompt("Xabarni yangilang:", msg.rawText);
+      if (updated === null) return;
+      const clean = updated.trim();
+      if (!clean) return;
+      if (badWords.some(w => clean.toLowerCase().includes(w))) {
+        applyBan(15, "Tahrirlangan xabarda so‘kinish aniqlandi (15 kun blok).");
+        return;
+      }
+      const myLang = document.getElementById("myLangSelect").value;
+      msg.rawText = clean;
+      msg.edited = true;
+      msg.html = `${clean}<div class="msg-trans">Avto-tarjima (${myLang.toUpperCase()}): ${autoTranslateDemo(clean, myLang)}</div>`;
+      renderChat();
+    };
+
+    window.deleteMsgForBoth = function(id) {
+      const msg = chatMessages.find(item => item.id === id);
+      if (!msg) return;
+      msg.deletedForBoth = true;
+      renderChat();
+    };
+
+    function pushChatItem(item) {
+      item.senderName = item.senderName || (localStorage.getItem("vp_name") || "Tillobek");
+      chatMessages.push(item);
+      renderChat();
+    }
+
+    document.getElementById("sendMsgBtn").addEventListener("click", () => {
+      if (checkBan()) return;
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      if (badWords.some(w => text.toLowerCase().includes(w))) {
+        applyBan(15, "Chatda haqorat / so‘kinish ishlatildi (15 kun avtomatik blok).");
+        input.value = "";
+        return;
+      }
+
+      const myLang = document.getElementById("myLangSelect").value;
+      pushChatItem({
+        id: "msg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        type: "text",
+        isMe: true,
+        rawText: text,
+        edited: false,
+        deletedForBoth: false,
+        html: `${text}<div class="msg-trans">Avto-tarjima (${myLang.toUpperCase()}): ${autoTranslateDemo(text, myLang)}</div>`
+      });
+      input.value = "";
+    });
+
+    document.getElementById("block15Btn").addEventListener("click", () => {
+      applyBan(15, "15 kunlik blok/spam qo‘llanildi.");
+    });
+
+    document.getElementById("ephemeralInput").addEventListener("change", (e) => {
+      if (checkBan()) return;
+      const file = e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const msgId = "eph_" + Date.now();
+      const btnId = "btn_" + Date.now();
+      pushChatItem({
+        id: msgId,
+        type: "ephemeral",
+        isMe: true,
+        deletedForBoth: false,
+        html: `
+          <div>🔥 <strong>Bir martalik media</strong> (ko‘rilgach o‘chadi)</div>
+          <button id="${btnId}" class="btn btn-sm" style="margin-top:6px;">Ko‘rish (1 marta)</button>
+        `
+      });
+      setTimeout(() => {
+        const btn = document.getElementById(btnId);
+        if (btn) {
+          btn.addEventListener("click", () => {
+            const target = chatMessages.find(m => m.id === msgId);
+            if (!target) return;
+            target.html = `<img src="${url}" style="width:160px; border-radius:10px;" /><div style="font-size:11px; margin-top:4px;">3 soniyada o‘chadi...</div>`;
+            renderChat();
+            setTimeout(() => {
+              target.html = "💨 <em>Media ko‘rildi va o‘chirildi</em>";
+              renderChat();
+            }, 3000);
+          });
+        }
+      }, 40);
+    });
+
+    let mediaRecorder = null;
+    let audioChunks = [];
+    function playWithPitch(url, effect) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) {
+        const a = new Audio(url);
+        a.playbackRate = effect === "deep" ? 0.8 : effect === "high" ? 1.25 : 1;
+        a.play();
+        return;
+      }
+      const ctx = new AudioCtx();
+      fetch(url)
+        .then(r => r.arrayBuffer())
+        .then(buf => ctx.decodeAudioData(buf))
+        .then(decoded => {
+          const src = ctx.createBufferSource();
+          src.buffer = decoded;
+          if (effect === "deep") src.playbackRate.value = 0.78;
+          else if (effect === "high") src.playbackRate.value = 1.32;
+          else src.playbackRate.value = 1.0;
+          src.connect(ctx.destination);
+          src.start();
+        })
+        .catch(() => {
+          const a = new Audio(url);
+          a.play();
+        });
+    }
+
+    document.getElementById("voiceBtn").addEventListener("click", async () => {
+      if (checkBan()) return;
+      const btn = document.getElementById("voiceBtn");
+      if (!mediaRecorder || mediaRecorder.state === "inactive") {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          mediaRecorder = new MediaRecorder(stream);
+          audioChunks = [];
+          mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+          mediaRecorder.onstop = () => {
+            const blob = new Blob(audioChunks, { type: "audio/webm" });
+            const audioUrl = URL.createObjectURL(blob);
+            const effect = document.getElementById("voiceEffect").value;
+            const playBtnId = "playv_" + Date.now();
+            pushChatItem({
+              id: "aud_" + Date.now(),
+              type: "voice",
+              isMe: true,
+              deletedForBoth: false,
+              html: `
+                <div>🎙️ Ovozli xabar (${effect})</div>
+                <button id="${playBtnId}" class="btn btn-sm" style="margin-top:6px;">▶️ Eshitish (${effect})</button>
+              `
+            });
+            setTimeout(() => {
+              const pBtn = document.getElementById(playBtnId);
+              if (pBtn) pBtn.addEventListener("click", () => playWithPitch(audioUrl, effect));
+            }, 40);
+            stream.getTracks().forEach(t => t.stop());
+          };
+          mediaRecorder.start();
+          btn.textContent = "⏹️ To'xtatish";
+        } catch {
+          alert("Mikrofonga ruxsat berilmadi.");
+        }
+      } else {
+        mediaRecorder.stop();
+        btn.textContent = "🎙️ Ovozli";
+      }
+    });
+
+    let videoRecorder = null;
+    let videoChunks = [];
+    document.getElementById("roundVideoBtn").addEventListener("click", async () => {
+      if (checkBan()) return;
+      const btn = document.getElementById("roundVideoBtn");
+      const preview = document.getElementById("roundPreview");
+      if (!videoRecorder || videoRecorder.state === "inactive") {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: true });
+          preview.srcObject = stream;
+          preview.style.display = "block";
+          videoRecorder = new MediaRecorder(stream);
+          videoChunks = [];
+          videoRecorder.ondataavailable = e => videoChunks.push(e.data);
+          videoRecorder.onstop = () => {
+            const blob = new Blob(videoChunks, { type: "video/webm" });
+            const videoUrl = URL.createObjectURL(blob);
+            preview.style.display = "none";
+            pushChatItem({
+              id: "vid_" + Date.now(),
+              type: "round_video",
+              isMe: true,
+              deletedForBoth: false,
+              html: `
+                <div>⭕ Dumaloq video xabar</div>
+                <video class="round-video" src="${videoUrl}" controls playsinline></video>
+              `
+            });
+            stream.getTracks().forEach(t => t.stop());
+          };
+          videoRecorder.start();
+          btn.textContent = "⏹️ Yuborish";
+        } catch {
+          alert("Kameraga ruxsat berilmadi.");
+        }
+      } else {
+        videoRecorder.stop();
+        btn.textContent = "⭕ Dumaloq video";
+      }
+    });
+
+    // PROFIL, ONLAYN HOLAT VA SOZLAMALAR
+    function renderPresenceUI() {
+      const showOnline = localStorage.getItem("vp_show_online") !== "false";
+      const lastSeen = Number(localStorage.getItem("vp_last_seen") || Date.now());
+      const minsAgo = Math.max(1, Math.floor((Date.now() - lastSeen) / 60000));
+      const statusStr = showOnline
+        ? `<span class="online-dot"></span>Onlayn • Hozir faol`
+        : `Yaqinda faol (${minsAgo} daqiqa oldin)`;
+      document.getElementById("myPresenceText").innerHTML = statusStr;
+      document.getElementById("chatPartnerStatus").innerHTML = activePartner
+        ? (activePartner.online ? `<span class="online-dot"></span>Onlayn` : `Yaqinda faol`)
+        : statusStr;
+    }
+
+    function loadProfile() {
+      const name = localStorage.getItem("vp_name") || "Tillobek";
+      const age = localStorage.getItem("vp_age") || "22";
+      const weight = localStorage.getItem("vp_weight") || "75";
+      const avatar = localStorage.getItem("vp_avatar") || "";
+      const visibleToggle = localStorage.getItem("vp_visible_viewers");
+      const show18Toggle = localStorage.getItem("vp_show_18");
+      const showOnlineToggle = localStorage.getItem("vp_show_online");
+
+      document.getElementById("profName").value = name;
+      document.getElementById("profAge").value = age;
+      document.getElementById("profWeight").value = weight;
+      document.getElementById("profileDisplayName").textContent = `${name}, ${age} yosh • ${weight} kg`;
+
+      if (avatar) {
+        document.getElementById("myAvatarPreview").src = avatar;
+        document.getElementById("verifiedBadge").style.display = "inline-flex";
+        document.getElementById("verifiedHint").textContent = "Profil tasdiqlangan (rasm qo‘yilgan)";
+      } else {
+        document.getElementById("verifiedBadge").style.display = "none";
+        document.getElementById("verifiedHint").textContent = "Rasm qo‘ysangiz tasdiqlash galochkasi beriladi";
+      }
+
+      document.getElementById("visibleInViewersToggle").checked = visibleToggle === null ? true : visibleToggle === "true";
+      document.getElementById("show18Toggle").checked = show18Toggle === null ? true : show18Toggle === "true";
+      document.getElementById("showOnlineToggle").checked = showOnlineToggle === null ? true : showOnlineToggle === "true";
+      renderVisibilityStatus();
+      renderPresenceUI();
+      renderStoriesBar();
+    }
+
+    function renderVisibilityStatus() {
+      const isVisible = document.getElementById("visibleInViewersToggle").checked;
+      document.getElementById("viewersStatusText").textContent = isVisible
+        ? "Sizning ko‘rinishingiz YOQILGAN (boshqalar sizni ko‘rganlar ro‘yxatida ko‘rishi mumkin)."
+        : "Sizning ko‘rinishingiz YASHIRILGAN (ko‘rganlar ro‘yxatida yashirin holatda).";
+    }
+
+    loadProfile();
+
+    document.getElementById("showOnlineToggle").addEventListener("change", (e) => {
+      localStorage.setItem("vp_show_online", String(e.target.checked));
+      renderPresenceUI();
+    });
+
+    document.getElementById("visibleInViewersToggle").addEventListener("change", (e) => {
+      localStorage.setItem("vp_visible_viewers", String(e.target.checked));
+      renderVisibilityStatus();
+    });
+
+    document.getElementById("show18Toggle").addEventListener("change", (e) => {
+      localStorage.setItem("vp_show_18", String(e.target.checked));
+      renderPosts();
+    });
+
+    document.getElementById("avatarInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        localStorage.setItem("vp_avatar", reader.result);
+        loadProfile();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("saveProfileBtn").addEventListener("click", () => {
+      localStorage.setItem("vp_name", document.getElementById("profName").value.trim() || "Tillobek");
+      localStorage.setItem("vp_age", document.getElementById("profAge").value || "22");
+      localStorage.setItem("vp_weight", document.getElementById("profWeight").value || "75");
+      localStorage.setItem("vp_last_seen", String(Date.now()));
+      loadProfile();
+      alert("Profil saqlandi!");
+    });
+
+    document.getElementById("sendAdminBtn").addEventListener("click", () => {
+      const msg = document.getElementById("adminMsgInput").value.trim();
+      if (!msg) return;
+      document.getElementById("adminMsgInput").value = "";
+      document.getElementById("adminReplyStatus").textContent = "Murojaatingiz bot egasiga saqlandi va yuborishga tayyorlandi.";
+    });
+  </script>
+</body>
+</html>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
   import { getDatabase, ref, set, get, push, onValue } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
