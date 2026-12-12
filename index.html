@@ -1,1 +1,101 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VelvetPulse</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #3b0d59 0%, #160624 55%, #09030f 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(24, 9, 38, 0.88);
+      border: 1px solid rgba(255, 79, 163, 0.35);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+    }
+    .badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #ff99cb;
+      background: rgba(255, 79, 163, 0.14);
+      border: 1px solid rgba(255, 79, 163, 0.35);
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: 28px;
+      margin-bottom: 8px;
+      color: #ffffff;
+    }
+    p {
+      font-size: 14px;
+      line-height: 1.5;
+      color: #d8c2ea;
+      margin-bottom: 20px;
+    }
+    .btn {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #c82878, #7a1cac);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .status {
+      margin-top: 14px;
+      font-size: 13px;
+      color: #ff99cb;
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">VelvetPulse • Mini App</div>
+    <h1>VelvetPulse</h1>
+    <p>Sahifa muvaffaqiyatli ulandi. Endi interfeysni o‘z g‘oyangiz asosida kengaytirish mumkin.</p>
+    <button class="btn" id="actionBtn">Tekshirish</button>
+    <div class="status" id="statusText"></div>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const btn = document.getElementById("actionBtn");
+    const statusText = document.getElementById("statusText");
+
+    btn.addEventListener("click", () => {
+      const userName = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name
+        ? tg.initDataUnsafe.user.first_name
+        : "Mehmon";
+      statusText.textContent = "Faol holatda • " + userName;
+    });
+  </script>
+</body>
+</html>
 
