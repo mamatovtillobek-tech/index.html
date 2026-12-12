@@ -2016,5 +2016,307 @@
 </html>
   </script>
   <!-- <"sub" storivePar v -->
-</body>
+ <!-- HIKOYA UCHUN TELEFONDAN QO'SHIQ VA KERAKLI JOYINI TANLASH -->
+<div style="margin-top:10px; padding:10px; border-radius:14px; background:#0d0417; border:1px solid var(--border);">
+  <div class="sub" style="margin-bottom:6px; color:#ff99cb;">🎵 Telefondan qo‘shiq tanlash va kerakli joyini belgilash</div>
+  <input type="file" id="storyCustomAudioFile" accept="audio/*" class="input" style="font-size:12px; margin-bottom:8px;" />
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+    <div>
+      <label class="sub" style="display:block; margin-bottom:4px;">Boshlanish (soniya):</label>
+      <input type="number" id="storyAudioStart" class="input" min="0" value="0" style="margin-bottom:0;" />
+    </div>
+    <div>
+      <label class="sub" style="display:block; margin-bottom:4px;">Davomiyligi (soniya, 0 = oxirigacha):</label>
+      <input type="number" id="storyAudioDuration" class="input" min="0" value="15" style="margin-bottom:0;" />
+    </div>
+  </div>
+
+  <div id="storyAudioInfo" class="sub" style="margin:6px 0; font-size:11px;">Qo‘shiq tanlanmagan</div>
+
+  <div style="display:flex; gap:8px;">
+    <button type="button" class="btn btn-outline btn-sm" id="previewStoryAudioBtn">▶️ Qismini eshitish</button>
+    <button type="button" class="btn btn-outline btn-sm" id="stopStoryAudioBtn">⏹️ To‘xtatish</button>
+  </div>
+</div>
+
+<!-- POST UCHUN TELEFONDAN QO'SHIQ VA KERAKLI JOYINI TANLASH -->
+<div style="margin-bottom:10px; padding:10px; border-radius:14px; background:#0d0417; border:1px solid var(--border);">
+  <div class="sub" style="margin-bottom:6px; color:#ff99cb;">🎵 Postga qo‘shiq (kerakli joyidan)</div>
+  <input type="file" id="postCustomAudioFile" accept="audio/*" class="input" style="font-size:12px; margin-bottom:8px;" />
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+    <div>
+      <label class="sub" style="display:block; margin-bottom:4px;">Boshlanish (soniya):</label>
+      <input type="number" id="postAudioStart" class="input" min="0" value="0" style="margin-bottom:0;" />
+    </div>
+    <div>
+      <label class="sub" style="display:block; margin-bottom:4px;">Davomiyligi (soniya, 0 = oxirigacha):</label>
+      <input type="number" id="postAudioDuration" class="input" min="0" value="20" style="margin-bottom:0;" />
+    </div>
+  </div>
+
+  <div id="postAudioInfo" class="sub" style="margin:6px 0; font-size:11px;">Qo‘shiq tanlanmagan</div>
+
+  <div style="display:flex; gap:8px;">
+    <button type="button" class="btn btn-outline btn-sm" id="previewPostAudioBtn">▶️ Qismini eshitish</button>
+    <button type="button" class="btn btn-outline btn-sm" id="stopPostAudioBtn">⏹️ To‘xtatish</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  let storyAudioUrl = "";
+  let storyAudioName = "";
+  let postAudioUrl = "";
+  let postAudioName = "";
+
+  let activeClipPlayer = null;
+  let activeClipTimer = null;
+
+  function stopCustomClip() {
+    if (activeClipTimer) {
+      clearTimeout(activeClipTimer);
+      activeClipTimer = null;
+    }
+    if (activeClipPlayer) {
+      try {
+        activeClipPlayer.pause();
+        activeClipPlayer.currentTime = 0;
+      } catch {}
+      activeClipPlayer = null;
+    }
+  }
+
+  function playAudioSegment(url, startSec, durationSec, onEndedCb) {
+    if (!url) return;
+    stopCustomClip();
+
+    const audio = new Audio(url);
+    activeClipPlayer = audio;
+
+    const safeStart = Math.max(0, Number(startSec) || 0);
+    const safeDur = Math.max(0, Number(durationSec) || 0);
+
+    audio.addEventListener("loadedmetadata", () => {
+      const maxStart = audio.duration && isFinite(audio.duration)
+        ? Math.min(safeStart, Math.max(0, audio.duration - 0.5))
+        : safeStart;
+
+      audio.currentTime = maxStart;
+      audio.play().catch(() => {});
+
+      if (safeDur > 0) {
+        activeClipTimer = setTimeout(() => {
+          stopCustomClip();
+          if (typeof onEndedCb === "function") onEndedCb();
+        }, safeDur * 1000);
+      }
+    }, { once: true });
+
+    audio.addEventListener("ended", () => {
+      stopCustomClip();
+      if (typeof onEndedCb === "function") onEndedCb();
+    });
+
+    audio.load();
+  }
+
+  function bindAudioFileInput(inputId, infoId, onLoaded) {
+    const inp = document.getElementById(inputId);
+    const info = document.getElementById(infoId);
+    if (!inp || !info) return;
+
+    inp.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) {
+        info.textContent = "Qo‘shiq tanlanmagan";
+        onLoaded("", "");
+        return;
+      }
+      const url = URL.createObjectURL(file);
+      onLoaded(url, file.name);
+
+      const tempAudio = new Audio(url);
+      tempAudio.addEventListener("loadedmetadata", () => {
+        const totalSec = Math.floor(tempAudio.duration || 0);
+        const mins = Math.floor(totalSec / 60);
+        const secs = String(totalSec % 60).padStart(2, "0");
+        info.textContent = `Tanlandi: ${file.name} (${mins}:${secs}, jami ${totalSec}s)`;
+      }, { once: true });
+    });
+  }
+
+  bindAudioFileInput("storyCustomAudioFile", "storyAudioInfo", (url, name) => {
+    storyAudioUrl = url;
+    storyAudioName = name;
+  });
+
+  bindAudioFileInput("postCustomAudioFile", "postAudioInfo", (url, name) => {
+    postAudioUrl = url;
+    postAudioName = name;
+  });
+
+  const prevStoryBtn = document.getElementById("previewStoryAudioBtn");
+  if (prevStoryBtn) {
+    prevStoryBtn.addEventListener("click", () => {
+      if (!storyAudioUrl) return alert("Avval hikoya uchun qo‘shiq tanlang!");
+      const start = document.getElementById("storyAudioStart").value;
+      const dur = document.getElementById("storyAudioDuration").value;
+      playAudioSegment(storyAudioUrl, start, dur);
+    });
+  }
+
+  const stopStoryBtn = document.getElementById("stopStoryAudioBtn");
+  if (stopStoryBtn) {
+    stopStoryBtn.addEventListener("click", stopCustomClip);
+  }
+
+  const prevPostBtn = document.getElementById("previewPostAudioBtn");
+  if (prevPostBtn) {
+    prevPostBtn.addEventListener("click", () => {
+      if (!postAudioUrl) return alert("Avval post uchun qo‘shiq tanlang!");
+      const start = document.getElementById("postAudioStart").value;
+      const dur = document.getElementById("postAudioDuration").value;
+      playAudioSegment(postAudioUrl, start, dur);
+    });
+  }
+
+  const stopPostBtn = document.getElementById("stopPostAudioBtn");
+  if (stopPostBtn) {
+    stopPostBtn.addEventListener("click", stopCustomClip);
+  }
+
+  const publishStoryBtn = document.getElementById("publishStoryBtn");
+  if (publishStoryBtn) {
+    publishStoryBtn.addEventListener("click", () => {
+      const start = Math.max(0, Number(document.getElementById("storyAudioStart")?.value) || 0);
+      const duration = Math.max(0, Number(document.getElementById("storyAudioDuration")?.value) || 0);
+      const chosenUrl = storyAudioUrl;
+      const chosenName = storyAudioName;
+
+      setTimeout(() => {
+        if (!chosenUrl || !Array.isArray(window.stories) || !window.stories.length) return;
+        const newest = window.stories[0];
+        if (newest) {
+          newest.customAudioUrl = chosenUrl;
+          newest.customAudioName = chosenName;
+          newest.audioStart = start;
+          newest.audioDuration = duration;
+        }
+        storyAudioUrl = "";
+        storyAudioName = "";
+        const fileEl = document.getElementById("storyCustomAudioFile");
+        const infoEl = document.getElementById("storyAudioInfo");
+        if (fileEl) fileEl.value = "";
+        if (infoEl) infoEl.textContent = "Qo‘shiq tanlanmagan";
+      }, 60);
+    }, true);
+  }
+
+  if (typeof window.openStoryModal === "function") {
+    const origOpenStoryModal = window.openStoryModal;
+    window.openStoryModal = function (id) {
+      origOpenStoryModal(id);
+      const s = Array.isArray(window.stories) ? window.stories.find(item => item.id === id) : null;
+      if (s && s.customAudioUrl) {
+        if (typeof window.stopStoryMusic === "function") window.stopStoryMusic();
+        playAudioSegment(s.customAudioUrl, s.audioStart || 0, s.audioDuration || 0);
+      }
+    };
+  }
+
+  ["closeStoryBtn", "deleteStoryBtn"].forEach((btnId) => {
+    const el = document.getElementById(btnId);
+    if (el) el.addEventListener("click", stopCustomClip);
+  });
+
+  const publishPostBtn = document.getElementById("publishPostBtn");
+  if (publishPostBtn) {
+    publishPostBtn.addEventListener("click", () => {
+      const isEditing = Boolean(window.editingPostId);
+      const start = Math.max(0, Number(document.getElementById("postAudioStart")?.value) || 0);
+      const duration = Math.max(0, Number(document.getElementById("postAudioDuration")?.value) || 0);
+      const chosenUrl = postAudioUrl;
+      const chosenName = postAudioName;
+
+      setTimeout(() => {
+        if (!chosenUrl || !Array.isArray(window.posts) || !window.posts.length) return;
+        const target = isEditing
+          ? window.posts.find(p => p.id === window.editingPostId)
+          : window.posts[0];
+        if (target) {
+          target.customAudioUrl = chosenUrl;
+          target.customAudioName = chosenName;
+          target.audioStart = start;
+          target.audioDuration = duration;
+        }
+        postAudioUrl = "";
+        postAudioName = "";
+        const fileEl = document.getElementById("postCustomAudioFile");
+        const infoEl = document.getElementById("postAudioInfo");
+        if (fileEl) fileEl.value = "";
+        if (infoEl) infoEl.textContent = "Qo‘shiq tanlanmagan";
+        if (typeof window.renderPosts === "function") window.renderPosts();
+      }, 120);
+    }, true);
+  }
+
+  if (typeof window.renderPosts === "function") {
+    const origRenderPosts = window.renderPosts;
+    window.renderPosts = function () {
+      origRenderPosts();
+      if (!Array.isArray(window.posts)) return;
+
+      const cards = document.querySelectorAll("#feedList .post-item");
+      const visiblePosts = window.posts.filter(p => {
+        const allow18 = typeof window.show18Enabled === "function" ? window.show18Enabled() : true;
+        const blocked = typeof window.isBlocked === "function" ? window.isBlocked(p.author) : false;
+        return (allow18 || !p.is18) && !blocked;
+      });
+
+      cards.forEach((cardEl, idx) => {
+        const postObj = visiblePosts[idx];
+        if (!postObj || !postObj.customAudioUrl) return;
+        if (cardEl.querySelector(".custom-post-audio-box")) return;
+
+        const box = document.createElement("div");
+        box.className = "custom-post-audio-box";
+        box.style.cssText = "margin-top:10px; padding:8px 10px; border-radius:12px; background:rgba(255,59,154,0.12); border:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px;";
+
+        const label = document.createElement("span");
+        const st = Number(postObj.audioStart) || 0;
+        const dur = Number(postObj.audioDuration) || 0;
+        label.textContent = `🎵 ${postObj.customAudioName || "Qo‘shiq"} (${st}s${dur ? " • " + dur + "s" : ""})`;
+
+        const playBtn = document.createElement("button");
+        playBtn.type = "button";
+        playBtn.className = "btn btn-sm";
+        playBtn.textContent = "▶️ Qo‘yish";
+        playBtn.addEventListener("click", () => {
+          playAudioSegment(postObj.customAudioUrl, st, dur, () => {
+            playBtn.textContent = "▶️ Qo‘yish";
+          });
+          playBtn.textContent = "🔊 Chalyapti";
+        });
+
+        box.appendChild(label);
+        box.appendChild(playBtn);
+
+        const actionsEl = cardEl.querySelector(".post-actions");
+        if (actionsEl) {
+          actionsEl.insertAdjacentElement("afterend", box);
+        } else {
+          cardEl.appendChild(box);
+        }
+      });
+    };
+
+    if (window.posts && window.posts.length) {
+      window.renderPosts();
+    }
+  }
+})();
+</script>
+ </body>
 </html>
